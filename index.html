@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <!-- スマホの幅に合わせて表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>出欠管理</title>
+  <!-- アイコン：ブラウザのタブ用（icon）と、iPhone のホーム画面用（apple-touch-icon） -->
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <!-- ホーム画面に追加したときの、アプリの名前・アイコン・色などの設定 -->
+  <link rel="manifest" href="manifest.json">
+  <!-- iPhone のホーム画面に追加したとき、アイコンの下に出る名前 -->
+  <meta name="apple-mobile-web-app-title" content="出欠管理">
+  <!-- iPhone の上の帯の色（明るい・暗いの2つ） -->
+  <meta name="theme-color" content="#e5533d" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1518" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase（ネット上のデータ置き場とログイン）の部品。家計簿・マイルストーンと同じもの -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+  <!-- defer = ページを全部読みこんでから、この順番で動かす -->
+  <script src="script.js" defer></script>
+  <!-- Firebase とのやりとりの係（script.js のあとに動く） -->
+  <script src="cloud.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1><img src="icons/icon.svg" alt="" class="title-icon">出欠管理</h1>
+    <!-- グループの名前（設定で決める。script.js が入れる） -->
+    <p id="group-name" class="group-name" hidden></p>
+    <!-- 右上のメニューボタン（三本線） -->
+    <button type="button" id="menu-button" class="menu-button" aria-label="メニュー">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ===== 読みこみ中・グループの URL がまだ・見つからない、のときに出す（script.js が作る） ===== -->
+    <section id="status-card" class="card status-card" hidden></section>
+
+    <!-- アプリの中身（グループを読みこめたら出す） -->
+    <div id="app-body" hidden>
+    <!-- ===== はじめに（管理者で、まだ準備ができていないときだけ出る） ===== -->
+    <section id="setup-card" class="card setup-card" hidden>
+      <h2>はじめに</h2>
+      <p class="note">メンバーの名前は、URL を開いた人が自分で登録します</p>
+      <button type="button" id="setup-event" class="setup-step">
+        <span class="setup-check" id="setup-event-check">1</span>
+        <span>活動の日を追加する</span>
+      </button>
+      <button type="button" id="setup-members" class="setup-step">
+        <span class="setup-check" id="setup-members-check">2</span>
+        <span>メンバーに URL を送る</span>
+      </button>
+    </section>
+
+    <!-- ===== あなたはだれか ===== -->
+    <section class="card me-card">
+      <span class="me-label">あなた</span>
+      <button type="button" id="me-button" class="me-button">名前を登録</button>
+      <span id="admin-badge" class="admin-badge" hidden>管理者</span>
+    </section>
+
+    <!-- ===== 次の活動（script.js が作る） ===== -->
+    <section id="next-card" class="card next-card" hidden>
+      <h2 class="next-heading">次の活動</h2>
+      <div id="next-body"></div>
+    </section>
+
+    <!-- ===== カレンダーとランキングの切り替え ===== -->
+    <div class="view-switch">
+      <button type="button" id="show-calendar" class="view-button">カレンダー</button>
+      <button type="button" id="show-ranking" class="view-button">ランキング</button>
+    </div>
+
+    <!-- ===== カレンダー ===== -->
+    <section id="calendar-card" class="card">
+      <div class="month-nav">
+        <button type="button" id="prev-month" class="nav-button" aria-label="前の月">‹</button>
+        <h2 id="month-title"></h2>
+        <button type="button" id="next-month" class="nav-button" aria-label="次の月">›</button>
+      </div>
+      <div class="week-head">
+        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+      </div>
+      <!-- 日付のマス（script.js が作る） -->
+      <div id="calendar-grid" class="calendar-grid"></div>
+      <!-- 色の見方 -->
+      <div class="legend">
+        <span><i class="chip-sample going"></i>参加する</span>
+        <span><i class="chip-sample not-going"></i>不参加</span>
+        <span><i class="chip-sample unanswered"></i>未回答</span>
+        <span><i class="chip-sample attended"></i>参加した</span>
+      </div>
+      <button type="button" id="this-month" class="link-button this-month" hidden>今月にもどる</button>
+    </section>
+
+    <!-- ===== ランキング ===== -->
+    <section id="ranking-card" class="card" hidden>
+      <h2>参加ランキング</h2>
+      <!-- 今月・今年・全部（script.js が作る） -->
+      <div id="period-bar" class="period-bar"></div>
+      <p id="ranking-note" class="note ranking-note"></p>
+      <ol id="ranking-list" class="ranking-list"></ol>
+    </section>
+    </div>
+  </main>
+
+  <!-- ===== 右下の「＋」（管理者だけ。活動の日を追加） ===== -->
+  <button type="button" id="add-button" class="fab" aria-label="活動を追加" hidden>＋</button>
+
+  <!-- ===== その日の活動（カレンダーの日付を押すと出る） ===== -->
+  <dialog id="day-dialog">
+    <h2 id="day-title"></h2>
+    <div id="day-events"></div>
+    <button type="button" id="day-add" class="sub-button" hidden>＋ この日に活動を追加</button>
+    <div class="dialog-buttons">
+      <button type="button" id="close-day" class="cancel-button">閉じる</button>
+    </div>
+  </dialog>
+
+  <!-- ===== 活動の追加・編集 ===== -->
+  <dialog id="event-dialog">
+    <form id="event-form" novalidate>
+      <h2 id="event-form-title">活動を追加</h2>
+      <div class="row-2">
+        <p>
+          <label>日にち<br>
+            <input type="date" id="event-date" required>
+          </label>
+        </p>
+        <p>
+          <label>はじまり<br>
+            <input type="time" id="event-time">
+          </label>
+        </p>
+      </div>
+      <p>
+        <label>名前（なくてもOK）<br>
+          <input type="text" id="event-title" maxlength="30" placeholder="例: 腹筋の日">
+        </label>
+      </p>
+      <p>
+        <label>Zoom のリンク<br>
+          <input type="url" id="event-zoom" placeholder="https://zoom.us/j/...">
+        </label>
+        <span class="field-hint">「グループの設定」で、いつものリンクを入れておくと自動で入ります</span>
+      </p>
+      <p>
+        <label>メモ<br>
+          <textarea id="event-memo" rows="2" placeholder="例: ヨガマットを用意"></textarea>
+        </label>
+      </p>
+      <p id="event-error" class="form-error" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" id="cancel-event" class="cancel-button">キャンセル</button>
+        <button type="submit">保存する</button>
+      </div>
+      <button type="button" id="delete-event" class="text-danger-button" hidden>この活動を削除</button>
+    </form>
+  </dialog>
+
+  <!-- ===== 実際の出欠をつける（管理者） ===== -->
+  <dialog id="attend-dialog">
+    <form id="attend-form">
+      <h2>実際の出欠</h2>
+      <p id="attend-event" class="note"></p>
+      <div class="attend-tools">
+        <button type="button" id="attend-all" class="small-button">全員に✓</button>
+        <button type="button" id="attend-none" class="small-button">全部外す</button>
+        <span id="attend-count" class="attend-count"></span>
+      </div>
+      <!-- メンバーごとのチェック（script.js が作る） -->
+      <ul id="attend-list" class="attend-list"></ul>
+      <div class="dialog-buttons">
+        <button type="button" id="cancel-attend" class="cancel-button">キャンセル</button>
+        <button type="submit">保存する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== あなたはだれですか（名前を登録する・選ぶ） ===== -->
+  <dialog id="me-dialog">
+    <h2 id="me-title">はじめまして！</h2>
+    <!-- はじめての人：自分で名前を登録する -->
+    <form id="register-form" novalidate>
+      <p class="note">みんなに見える名前を登録してください。この機械が覚えておくので、次からは入れなくて大丈夫です</p>
+      <div class="invite-form">
+        <input type="text" id="register-name" maxlength="20" placeholder="例: たいせい" autocomplete="nickname">
+        <button type="submit" class="invite-button">登録</button>
+      </div>
+      <p id="register-error" class="form-error" hidden></p>
+    </form>
+    <!-- もう登録している人（スマホを変えたときなど）：一覧から選ぶ -->
+    <div id="me-choose">
+      <h3 class="dialog-section">もう登録している方は、名前を選んでください</h3>
+      <p class="note">スマホを変えたとき・別の機械で開いたときなど</p>
+      <div id="me-list" class="me-list"></div>
+    </div>
+    <div class="dialog-buttons">
+      <button type="button" id="close-me" class="cancel-button">あとで</button>
+    </div>
+  </dialog>
+
+  <!-- ===== メンバーの編集（管理者） ===== -->
+  <dialog id="member-dialog">
+    <form id="member-form">
+      <h2>メンバーを編集</h2>
+      <p class="note">メンバーは URL を開いて自分で名前を登録します。ここでは名前を直したり、外したり、代わりに追加したりできます</p>
+      <ul id="member-rows" class="member-rows"></ul>
+      <button type="button" id="add-member" class="sub-button">＋ メンバーを追加</button>
+      <p id="member-error" class="form-error" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" id="cancel-member" class="cancel-button">キャンセル</button>
+        <button type="submit">保存する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== グループの設定（管理者） ===== -->
+  <dialog id="settings-dialog">
+    <form id="settings-form" novalidate>
+      <h2>グループの設定</h2>
+      <p>
+        <label>グループの名前<br>
+          <input type="text" id="settings-name" maxlength="30" placeholder="例: 朝トレ部">
+        </label>
+      </p>
+      <p>
+        <label>いつもの Zoom のリンク<br>
+          <input type="url" id="settings-zoom" placeholder="https://zoom.us/j/...">
+        </label>
+        <span class="field-hint">活動を追加するとき、最初からこのリンクが入ります</span>
+      </p>
+      <p id="settings-error" class="form-error" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" id="cancel-settings" class="cancel-button">キャンセル</button>
+        <button type="submit">保存する</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== メニュー（右から出る） ===== -->
+  <dialog id="menu-dialog" class="drawer">
+    <div class="drawer-head">
+      <h2>メニュー</h2>
+      <button type="button" id="close-menu" class="close-button" aria-label="閉じる">×</button>
+    </div>
+    <button type="button" id="menu-me" class="menu-item">名前の登録・選び直し</button>
+
+    <h3 class="menu-section">管理者</h3>
+    <!-- ログインしていないとき -->
+    <div id="admin-logged-out">
+      <button type="button" id="open-login" class="menu-item">管理者ログイン</button>
+      <p class="menu-note">メンバーの方は、ログインしなくても使えます</p>
+    </div>
+    <!-- ログインしているとき -->
+    <div id="admin-logged-in" hidden>
+      <p id="login-status" class="menu-note"></p>
+      <!-- このグループの管理者のときだけ出す -->
+      <div id="admin-menu">
+        <button type="button" id="menu-share" class="menu-item">メンバーに送る URL</button>
+        <button type="button" id="menu-members" class="menu-item">メンバーを編集</button>
+        <button type="button" id="menu-settings" class="menu-item">グループの設定</button>
+        <button type="button" id="menu-admins" class="menu-item">管理者を追加</button>
+      </div>
+      <button type="button" id="logout" class="menu-item">ログアウト</button>
+    </div>
+  </dialog>
+
+  <!-- ===== 管理者のログイン ===== -->
+  <dialog id="login-dialog">
+    <form id="login-form">
+      <h2>管理者ログイン</h2>
+      <p class="note">家計簿・マイルストーンと同じアカウントでログインできます。もう1人の管理者の方は、はじめてなら「新しく登録」を押してください。</p>
+      <p>
+        <label>メールアドレス<br>
+          <!-- autocomplete = iPhone などが、保存したメールアドレスやパスワードを入れてくれる -->
+          <input type="email" id="login-email" required autocomplete="username">
+        </label>
+      </p>
+      <p>
+        <label>パスワード（6文字以上）<br>
+          <input type="password" id="login-password" required minlength="6" autocomplete="current-password">
+        </label>
+      </p>
+      <p id="login-error" class="form-error" hidden></p>
+      <button type="submit" id="login-submit">ログイン</button>
+      <button type="button" id="signup-submit" class="sub-button">はじめての方：この内容で新しく登録</button>
+      <div class="login-links">
+        <button type="button" id="reset-password" class="link-button">パスワードを忘れたとき</button>
+        <button type="button" id="cancel-login" class="link-button">閉じる</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== 新しいグループを作る（管理者） ===== -->
+  <dialog id="create-dialog">
+    <form id="create-form">
+      <h2>新しいグループを作る</h2>
+      <p>
+        <label>グループの名前<br>
+          <input type="text" id="create-name" required maxlength="30" placeholder="例: 朝トレ部">
+        </label>
+      </p>
+      <p id="create-error" class="form-error" hidden></p>
+      <div class="dialog-buttons">
+        <button type="button" id="cancel-create" class="cancel-button">キャンセル</button>
+        <button type="submit" id="create-submit">作る</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== メンバーに送る URL（管理者） ===== -->
+  <dialog id="share-dialog">
+    <h2>メンバーに送る URL</h2>
+    <p class="note">この URL を LINE などでメンバーに送ってください。開いて自分の名前を登録すると、出欠を答えられます（ログインはいりません）</p>
+    <input type="text" id="share-url" class="share-url" readonly>
+    <div class="dialog-buttons">
+      <button type="button" id="copy-url" class="sub-button">コピー</button>
+      <button type="button" id="send-url" class="sub-button">LINE などで送る</button>
+    </div>
+    <p class="field-hint">URL を知っている人は、だれでも出欠を見たり答えたりできます。グループの外には送らないでください</p>
+    <div class="dialog-buttons">
+      <button type="button" id="close-share" class="cancel-button">閉じる</button>
+    </div>
+  </dialog>
+
+  <!-- ===== 管理者を追加（管理者） ===== -->
+  <dialog id="admins-dialog">
+    <h2>管理者</h2>
+    <ul id="admin-list" class="admin-list"></ul>
+    <h3 class="dialog-section">管理者を追加</h3>
+    <p class="note">追加したい人のメールアドレスを入れてください。そのあと、その人に「メンバーに送る URL」を開いてもらい、メニューの「管理者ログイン」からこのメールアドレスでログイン（はじめてなら新しく登録）してもらうと、自動で管理者になります</p>
+    <form id="invite-form" class="invite-form" novalidate>
+      <input type="email" id="invite-email" placeholder="例: name@example.com" autocomplete="off">
+      <button type="submit" class="invite-button">追加</button>
+    </form>
+    <p id="invite-error" class="form-error" hidden></p>
+    <!-- まだログインしていない（待っている）人 -->
+    <ul id="invite-list" class="admin-list"></ul>
+    <div class="dialog-buttons">
+      <button type="button" id="close-admins" class="cancel-button">閉じる</button>
+    </div>
+  </dialog>
+
+  <!-- ===== 確認（削除など） ===== -->
+  <dialog id="confirm-dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message" class="confirm-message"></p>
+    <div class="dialog-buttons">
+      <button type="button" id="confirm-cancel" class="cancel-button">キャンセル</button>
+      <button type="button" id="confirm-ok" class="danger-button"></button>
+    </div>
+  </dialog>
+
+  <!-- ===== 下に少し出るお知らせ ===== -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+</body>
+</html>

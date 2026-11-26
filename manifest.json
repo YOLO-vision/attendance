@@ -1,0 +1,23 @@
+{
+  "name": "出欠管理",
+  "short_name": "出欠管理",
+  "description": "Zoom の活動の出欠を、カレンダーとランキングで管理するアプリ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f6",
+  "theme_color": "#e5533d",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

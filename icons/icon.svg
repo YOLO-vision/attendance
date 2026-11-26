@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 背景：赤オレンジの角丸（上が少し明るい） -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f26b4f"/>
+      <stop offset="1" stop-color="#d9442f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- カレンダーの紙 -->
+  <rect x="96" y="118" width="320" height="300" rx="40" fill="#ffffff"/>
+  <!-- カレンダーの上の帯 -->
+  <path d="M136 118h240a40 40 0 0 1 40 40v38H96v-38a40 40 0 0 1 40-40z" fill="#ffd6cc"/>
+  <!-- 綴じ具（リング） -->
+  <rect x="168" y="86" width="32" height="74" rx="16" fill="#ffffff" stroke="#d9442f" stroke-width="10"/>
+  <rect x="312" y="86" width="32" height="74" rx="16" fill="#ffffff" stroke="#d9442f" stroke-width="10"/>
+  <!-- チェックマーク（出席） -->
+  <path d="M182 300l52 52 100-108" fill="none" stroke="#1f9d6b" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== 家計簿・マイルストーン：本人だけが読み書きできる =====
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ===== 出欠ノート =====
+    match /groups/{groupId} {
+      // このグループの管理者か
+      function isAdmin() {
+        return request.auth != null && request.auth.uid in resource.data.admins;
+      }
+      // 招待されたメールアドレスでログインした人が、自分を管理者に加えるところか
+      function isAcceptingInvite() {
+        return request.auth != null
+          && request.auth.token.email in resource.data.inviteEmails
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['admins', 'inviteEmails', 'adminEmails'])
+          && request.resource.data.admins == resource.data.admins.concat([request.auth.uid])
+          && request.resource.data.inviteEmails == resource.data.inviteEmails.removeAll([request.auth.token.email])
+          && request.resource.data.adminEmails.diff(resource.data.adminEmails).affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.adminEmails[request.auth.uid] == request.auth.token.email;
+      }
+
+      // メンバー（ログインなし）が、自分の名前を1人分だけ一覧の最後に足すところか
+      // （前からいる人はそのまま・増えるのは1人だけ・中身は id と 1〜20文字の名前だけ）
+      function isRegisteringMember() {
+        let before = resource.data.members;
+        let after = request.resource.data.members;
+        let added = after[after.size() - 1];
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && after.size() == before.size() + 1
+          && after.removeAll([added]) == before
+          && added.keys().hasOnly(['id', 'name'])
+          && added.id is string
+          && added.name is string
+          && added.name.size() >= 1
+          && added.name.size() <= 20;
+      }
+
+      // グループの番号（URL）を知っている人は見られる。一覧で探せるのは、自分が管理者のグループだけ
+      allow get: if true;
+      allow list: if request.auth != null && request.auth.uid in resource.data.admins;
+      // 作れるのはログインした人。最初の管理者は自分だけ
+      allow create: if request.auth != null && request.resource.data.admins == [request.auth.uid];
+      // 変えられるのは管理者だけ（招待された人が管理者になるとき・メンバーが名前を登録するときを除く）
+      allow update: if isAdmin() || isAcceptingInvite() || isRegisteringMember();
+      allow delete: if isAdmin();
+
+      match /events/{eventId} {
+        function isGroupAdmin() {
+          return request.auth != null
+            && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.admins;
+        }
+        allow read: if true;
+        // 活動の追加・削除は管理者だけ
+        allow create, delete: if isGroupAdmin();
+        // 管理者は何でも直せる。メンバーは、実際の出欠をつける前の「答え」だけ
+        allow update: if isGroupAdmin()
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvp'])
+              && resource.data.attended == null);
+      }
+    }
+  }
+}

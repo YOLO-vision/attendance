@@ -1,0 +1,1347 @@
+/* ===== テーマの色 ===== */
+/* 色に名前を付けておき、下では var(--main) のように名前で使う。ここを直せば全体の色が変わる */
+/* 色を足すときも、直接書かずに、ここに名前を作って使う（ダークモードで入れかえるため） */
+:root {
+  --main: #e5533d;          /* 赤オレンジ（ボタン・見出しなど）。汗を流す活動のイメージ */
+  --main-dark: #c23e2a;     /* 濃い赤オレンジ（マウスを乗せたとき・白地の上の文字） */
+  --main-light: #fdeeea;    /* うすい赤オレンジ（背景） */
+  --main-shadow: rgba(229, 83, 61, 0.4);
+  --text: #263238;          /* 文字 */
+  --text-sub: #6b7780;      /* うすめの文字 */
+  --line: #e3e8eb;          /* 線 */
+  --danger: #c0392b;        /* 赤（削除） */
+  --danger-light: #fdecea;
+  --bg: #f1f5f6;            /* ページの背景 */
+  --card: #ffffff;          /* カード・ダイアログ・入力欄 */
+  --surface: #f7f9fa;       /* カードの中の、ひとまとまりの背景 */
+  --surface-hover: #eef3f5;
+  --gray: #e4e9ec;          /* キャンセルのボタン・切り替えの背景 */
+  --gray-hover: #d5dde1;
+  --border: #cfd8dc;        /* 入力欄のふち */
+  --disabled: #b0bec5;
+  --sun: #d64545;           /* 日曜日 */
+  --sat: #2a78d6;           /* 土曜日 */
+  --yes: #1f9d6b;           /* 参加（緑） */
+  --yes-light: #e3f6ee;
+  --no: #8a96a0;            /* 不参加（灰色） */
+  --no-light: #eceff1;
+  --wait: #e69500;          /* 未回答（黄色） */
+  --wait-light: #fff4dc;
+  --gold: #b07a00;          /* ランキング */
+  --toast: #333333;
+  color-scheme: light dark;
+}
+
+/* ===== ダークモード（iPhone を「ダーク」の設定にしているとき） ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --main: #f0664f;
+    --main-dark: #ff9a85;     /* 暗い背景の上の文字なので、明るめにする */
+    --main-light: #3d221d;
+    --main-shadow: rgba(240, 102, 79, 0.35);
+    --text: #e4eaec;
+    --text-sub: #9aa8af;
+    --line: #2d3b41;
+    --danger: #ef6b5e;
+    --danger-light: #3d2220;
+    --bg: #0f1518;
+    --card: #1a2327;
+    --surface: #222d32;
+    --surface-hover: #29363c;
+    --gray: #2b373d;
+    --gray-hover: #354349;
+    --border: #3a4a52;
+    --disabled: #5c6d75;
+    --sun: #f07070;
+    --sat: #6aa8f0;
+    --yes: #3cc48c;
+    --yes-light: #173a2c;
+    --no: #8a96a0;
+    --no-light: #2b373d;
+    --wait: #f5b540;
+    --wait-light: #3a2f15;
+    --gold: #f5c060;
+    --toast: #e4eaec;
+  }
+}
+
+/* ===== ページ全体 ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 520px;         /* スマホの幅くらい。PC でも横に広がりすぎないように */
+  padding: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  color: var(--text);
+  background-color: var(--bg);
+  line-height: 1.6;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.note {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+/* ===== いちばん上の帯 ===== */
+.app-header {
+  position: relative;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.app-header h1 {
+  margin: 8px 0 0;
+  padding: 0 48px;
+  font-size: 24px;
+  line-height: 44px;
+  color: var(--main);
+}
+
+.group-name {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+/* ☰ ボタン */
+.menu-button {
+  position: absolute;
+  right: 0;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  background-color: transparent;
+}
+
+.menu-button:hover {
+  background-color: var(--main-light);
+}
+
+.menu-button span {
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--text);
+}
+
+/* ===== 白いカード ===== */
+.card {
+  margin-bottom: 16px;
+  padding: 16px;
+  background-color: var(--card);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* 右下の「＋」に一番下が隠れないように */
+main {
+  padding-bottom: 80px;
+}
+
+/* ===== 入力欄 ===== */
+form p {
+  margin: 0 0 14px;
+}
+
+label {
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  font-size: 16px;          /* iPhone で自動ズームされない大きさ */
+  font-family: inherit;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--card);
+}
+
+/* 日にちと時間を横に2つ並べる */
+.row-2 {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 8px;
+}
+
+/* iPhone の日付・時間の欄が、はみ出さないように */
+input[type="date"],
+input[type="time"] {
+  min-width: 0;
+  min-height: 44px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.form-error {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+/* ===== ボタン ===== */
+button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  font-family: inherit;
+  color: #ffffff;
+  background-color: var(--main);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.15s;
+}
+
+button:hover {
+  background-color: var(--main-dark);
+}
+
+/* 押している間は、少しだけ小さくして「押した感じ」を出す */
+button:active {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cancel-button {
+  color: var(--text);
+  background-color: var(--gray);
+}
+
+.cancel-button:hover {
+  background-color: var(--gray-hover);
+}
+
+/* 白地に赤オレンジのふち */
+.sub-button {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--main-dark);
+  background-color: var(--card);
+  border: 1px solid var(--main);
+}
+
+.sub-button:hover {
+  background-color: var(--main-light);
+}
+
+/* 文字だけの小さなボタン */
+.link-button {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--main-dark);
+  background-color: transparent;
+}
+
+.link-button:hover {
+  background-color: var(--main-light);
+}
+
+/* 小さいボタン（編集・コピーなど） */
+.small-button {
+  width: auto;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--text);
+  background-color: var(--gray);
+}
+
+.small-button:hover {
+  background-color: var(--gray-hover);
+}
+
+.small-button.primary {
+  color: #ffffff;
+  background-color: var(--main);
+}
+
+.small-button.primary:hover {
+  background-color: var(--main-dark);
+}
+
+.danger-button {
+  background-color: var(--danger);
+}
+
+.danger-button:hover {
+  background-color: var(--danger);
+  opacity: 0.9;
+}
+
+.text-danger-button {
+  display: block;
+  width: auto;
+  margin: 16px auto 0;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: normal;
+  color: var(--danger);
+  background-color: transparent;
+}
+
+.text-danger-button:hover {
+  background-color: var(--danger-light);
+}
+
+/* ===== はじめに ===== */
+.setup-card {
+  border: 2px solid var(--main-light);
+}
+
+.setup-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-weight: normal;
+  text-align: left;
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+.setup-step:hover {
+  background-color: var(--surface-hover);
+}
+
+.setup-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: var(--main);
+  border-radius: 50%;
+}
+
+/* できたもの：緑の✓、文字は線で消す */
+.setup-step.done .setup-check {
+  background-color: var(--yes);
+}
+
+.setup-step.done span:last-child {
+  color: var(--text-sub);
+  text-decoration: line-through;
+}
+
+/* ===== あなた ===== */
+.me-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.me-label {
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.me-button {
+  width: auto;
+  padding: 6px 14px;
+  font-size: 16px;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.me-button:hover {
+  background-color: var(--surface-hover);
+}
+
+/* まだ選んでいないとき：目立たせる */
+.me-button.empty {
+  color: #ffffff;
+  background-color: var(--main);
+  border-color: var(--main);
+}
+
+.admin-badge {
+  margin-left: auto;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--main-dark);
+  background-color: var(--main-light);
+  border-radius: 999px;
+}
+
+/* ===== 次の活動 ===== */
+.next-card {
+  border-top: 4px solid var(--main);
+}
+
+.next-heading {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--main-dark);
+}
+
+/* ===== 活動のカード ===== */
+.event-card + .event-card {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.event-head {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 10px;
+}
+
+.event-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.today-badge {
+  padding: 1px 8px;
+  font-size: 12px;
+  color: #ffffff;
+  background-color: var(--main);
+  border-radius: 999px;
+}
+
+.event-title {
+  font-size: 16px;
+  font-weight: bold;
+  white-space: pre;
+}
+
+.event-date + .event-title {
+  font-size: 14px;
+  font-weight: normal;
+  color: var(--text-sub);
+}
+
+/* Zoom に参加：青いボタン（Zoom の色） */
+.zoom-button {
+  display: block;
+  margin-bottom: 10px;
+  padding: 12px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  color: #ffffff;
+  background-color: #2d8cff;
+  border-radius: 8px;
+}
+
+.zoom-button:hover {
+  opacity: 0.9;
+}
+
+.event-memo {
+  margin: 0 0 10px;
+  font-size: 14px;
+  white-space: pre-wrap;        /* 改行をそのまま出す */
+  color: var(--text-sub);
+}
+
+/* 「たいせい さんは？［参加する］［不参加］」 */
+.answer-box {
+  margin-bottom: 8px;
+}
+
+.answer-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.answer-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.answer-button {
+  color: var(--text);
+  background-color: var(--card);
+  border: 2px solid var(--border);
+}
+
+.answer-button:hover {
+  background-color: var(--surface);
+}
+
+.answer-button.yes.selected {
+  color: #ffffff;
+  background-color: var(--yes);
+  border-color: var(--yes);
+}
+
+.answer-button.no.selected {
+  color: #ffffff;
+  background-color: var(--no);
+  border-color: var(--no);
+}
+
+/* 「参加 8・不参加 2・未回答 10」（押すと名前が見える） */
+.answer-summary {
+  font-size: 14px;
+}
+
+.answer-summary summary {
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--text-sub);
+}
+
+.answer-summary b {
+  font-size: 16px;
+  color: var(--yes);
+}
+
+.name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.name-line-label {
+  margin-right: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.name-line.yes .name-line-label { color: var(--yes); }
+.name-line.no .name-line-label { color: var(--no); }
+.name-line.none .name-line-label { color: var(--wait); }
+
+.name-chip {
+  padding: 1px 8px;
+  font-size: 13px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.name-chip.me {
+  font-weight: bold;
+  border-color: var(--main);
+}
+
+.waiting {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--wait);
+}
+
+.attended-box {
+  padding: 10px 12px;
+  background-color: var(--yes-light);
+  border-radius: 10px;
+}
+
+.attended-title {
+  margin: 0;
+  font-weight: bold;
+  color: var(--yes);
+}
+
+.admin-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+/* ===== カレンダーとランキングの切り替え ===== */
+.view-switch {
+  display: flex;
+  margin-bottom: 16px;
+  padding: 3px;
+  background-color: var(--gray);
+  border-radius: 8px;
+}
+
+.view-button {
+  flex: 1;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: normal;
+  color: var(--text-sub);
+  background-color: transparent;
+  border-radius: 6px;
+}
+
+.view-button:hover {
+  background-color: var(--gray-hover);
+}
+
+.view-button.active {
+  font-weight: bold;
+  color: var(--main-dark);
+  background-color: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* ===== カレンダー ===== */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.month-nav h2 {
+  margin: 0;
+}
+
+.nav-button {
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  font-size: 24px;
+  font-weight: normal;
+  line-height: 1;
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+.nav-button:hover {
+  background-color: var(--surface-hover);
+}
+
+.week-head,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.week-head span {
+  font-size: 12px;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+.week-head .sun { color: var(--sun); }
+.week-head .sat { color: var(--sat); }
+
+/* 1日分のマス */
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 58px;
+  padding: 3px 2px;
+  font-weight: normal;
+  color: var(--text);
+  background-color: var(--surface);
+  border-radius: 6px;
+}
+
+.day:hover {
+  background-color: var(--surface-hover);
+}
+
+.day.blank {
+  background-color: transparent;
+}
+
+.day.past {
+  opacity: 0.6;
+}
+
+/* 活動のある日は、白く浮き上がらせる */
+.day.has-event {
+  opacity: 1;
+  background-color: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.day-number {
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.day.sun .day-number { color: var(--sun); }
+.day.sat .day-number { color: var(--sat); }
+
+/* 今日：赤オレンジの丸 */
+.day.today .day-number {
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: var(--main);
+  border-radius: 50%;
+}
+
+/* 活動の札（時間を書く。色は自分の答え） */
+.event-chip {
+  overflow: hidden;
+  padding: 1px 0;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: 4px;
+}
+
+.event-chip.going,
+.chip-sample.going {
+  color: #ffffff;
+  background-color: var(--yes);
+}
+
+.event-chip.not-going,
+.chip-sample.not-going {
+  color: var(--text-sub);
+  background-color: var(--no-light);
+}
+
+.event-chip.unanswered,
+.chip-sample.unanswered {
+  color: var(--wait);
+  background-color: var(--wait-light);
+  box-shadow: inset 0 0 0 1px var(--wait);
+}
+
+.event-chip.attended,
+.chip-sample.attended {
+  color: #ffffff;
+  background-color: var(--main);
+}
+
+.event-chip.missed {
+  color: var(--text-sub);
+  background-color: var(--no-light);
+}
+
+/* 色の見方 */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chip-sample {
+  display: inline-block;
+  width: 16px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.this-month {
+  display: block;
+  margin: 8px auto 0;
+}
+
+/* ===== ランキング ===== */
+.period-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.period-button {
+  width: auto;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: normal;
+  color: var(--text);
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.period-button:hover {
+  background-color: var(--surface);
+}
+
+.period-button.selected {
+  font-weight: bold;
+  color: #ffffff;
+  background-color: var(--main);
+  border-color: var(--main);
+}
+
+.ranking-note {
+  font-size: 12px;
+}
+
+.ranking-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-empty {
+  padding: 16px 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+.ranking-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 自分の行：うすく色を付ける */
+.ranking-row.me {
+  background-color: var(--main-light);
+  border-radius: 8px;
+}
+
+.rank {
+  width: 32px;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+.rank.medal {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.ranking-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ranking-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ranking-name {
+  overflow: hidden;
+  font-weight: bold;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ranking-count {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.ranking-count b {
+  font-size: 18px;
+  color: var(--text);
+}
+
+.ranking-bar {
+  height: 6px;
+  margin: 4px 0 2px;
+  overflow: hidden;
+  background-color: var(--gray);
+  border-radius: 3px;
+}
+
+.ranking-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--main) 0%, #f39c3d 100%);
+  border-radius: 3px;
+  transition: width 0.4s;
+}
+
+.ranking-rate {
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
+/* ===== ダイアログ ===== */
+dialog {
+  width: 90%;
+  max-width: 420px;
+  max-height: 88vh;
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;  /* 中を下までスクロールしても、後ろの画面が動かないように */
+  color: var(--text);
+  background-color: var(--card);
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+.dialog-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* ダイアログ・メニューが出ているときは、後ろの画面をスクロールさせない */
+html:has(dialog[open]),
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+#day-dialog h2 {
+  font-size: 20px;
+}
+
+.confirm-message {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--text-sub);
+}
+
+/* ===== 実際の出欠 ===== */
+.attend-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.attend-count {
+  margin-left: auto;
+  font-weight: bold;
+  color: var(--yes);
+}
+
+.attend-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  font-size: 16px;
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.attend-row input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--yes);    /* チェックの色 */
+}
+
+.attend-name {
+  flex: 1;
+}
+
+.answer-tag {
+  padding: 1px 8px;
+  font-size: 11px;
+  border-radius: 999px;
+}
+
+.answer-tag.yes { color: var(--yes); background-color: var(--yes-light); }
+.answer-tag.no { color: var(--text-sub); background-color: var(--no-light); }
+.answer-tag.none { color: var(--wait); background-color: var(--wait-light); }
+
+/* ===== 名前を選ぶ ===== */
+.me-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.me-list .note,
+.me-list .small-button {
+  grid-column: 1 / -1;
+}
+
+.me-choice {
+  font-weight: normal;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 2px solid var(--line);
+}
+
+.me-choice:hover {
+  background-color: var(--surface-hover);
+}
+
+.me-choice.selected {
+  font-weight: bold;
+  border-color: var(--main);
+}
+
+/* ===== メンバーの登録 ===== */
+.member-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.member-row input {
+  margin-top: 0;
+}
+
+.member-number {
+  width: 22px;
+  flex-shrink: 0;
+  font-size: 13px;
+  text-align: right;
+  color: var(--text-sub);
+}
+
+.remove-button {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--text-sub);
+  background-color: transparent;
+}
+
+.remove-button:hover {
+  color: var(--danger);
+  background-color: var(--danger-light);
+}
+
+/* ===== メニュー（右から出てくるパネル） ===== */
+dialog.drawer {
+  margin: 0 0 0 auto;
+  width: 80%;
+  max-width: 300px;
+  height: 100%;
+  max-height: 100%;
+  padding: 16px;
+  border-radius: 16px 0 0 16px;
+  animation: slide-in 0.25s ease-out;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.drawer-head h2 {
+  margin: 0;
+}
+
+.close-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 24px;
+  font-weight: normal;
+  color: var(--text-sub);
+  background-color: transparent;
+}
+
+.close-button:hover {
+  background-color: var(--bg);
+}
+
+.menu-section {
+  margin: 24px 0 8px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.menu-item {
+  display: block;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: normal;
+  text-align: left;
+  color: var(--text);
+  background-color: transparent;
+}
+
+.menu-item:hover {
+  background-color: var(--bg);
+}
+
+/* ===== 右下の丸い「＋」 ===== */
+.fab {
+  position: fixed;
+  right: max(20px, calc(50% - 260px + 20px)); /* PC でも、アプリの幅の中の右下 */
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 8;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  font-size: 34px;
+  font-weight: normal;
+  line-height: 60px;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px var(--main-shadow);
+}
+
+.fab:active {
+  transform: scale(0.94);
+}
+
+/* ===== お知らせ（トースト） ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 10;
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  font-size: 15px;
+  color: var(--card);
+  background-color: var(--toast);
+  border-radius: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ===== 細かい動き ===== */
+dialog[open]:not(.drawer) {
+  animation: dialog-in 0.22s ease-out;
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+dialog[open]::backdrop {
+  animation: fade-in 0.22s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* 「動きを減らす」の設定にしている人には、動きを出さない */
+@media (prefers-reduced-motion: reduce) {
+  dialog[open]:not(.drawer),
+  dialog[open]::backdrop,
+  dialog.drawer {
+    animation: none;
+  }
+  button:active {
+    transform: none;
+  }
+}
+
+/* ===== 読みこみ中・ようこそ・見つからない ===== */
+.status-card {
+  text-align: center;
+}
+
+.status-admin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.status-admin-head {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.group-choice {
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.group-choice:hover {
+  background-color: var(--surface-hover);
+}
+
+/* ===== メニューの小さな説明 ===== */
+.menu-note {
+  margin: 0 12px 8px;
+  font-size: 12px;
+  color: var(--text-sub);
+  word-break: break-all;        /* 長いメールアドレスも折り返す */
+}
+
+/* ===== ログイン ===== */
+#login-form > button {
+  margin-top: 4px;
+}
+
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+/* ===== メンバーに送る URL ===== */
+.share-url {
+  font-size: 14px;
+  color: var(--text-sub);
+  background-color: var(--surface);
+}
+
+#share-dialog .dialog-buttons .sub-button {
+  margin-top: 0;
+}
+
+#share-dialog .field-hint {
+  margin-top: 12px;
+}
+
+/* ===== 管理者を追加 ===== */
+.dialog-section {
+  margin: 20px 0 4px;
+  font-size: 15px;
+}
+
+.admin-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-email {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.admin-you {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.admin-row.invite .admin-email {
+  color: var(--text-sub);
+}
+
+.invite-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.invite-form input {
+  margin-top: 0;
+}
+
+.invite-button {
+  width: auto;
+  flex-shrink: 0;
+  padding: 10px 16px;
+}
+
+/* タイトルの左の小さいアイコン（角を丸くして、iPhone のアイコンっぽく） */
+.title-icon {
+  width: 30px;
+  height: 30px;
+  margin-right: 8px;
+  border-radius: 8px;
+  vertical-align: -6px;         /* 文字の高さの真ん中にそろえる */
+}
