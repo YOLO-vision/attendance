@@ -15,15 +15,16 @@
   <!-- iPhone の上の帯の色（明るい・暗いの2つ） -->
   <meta name="theme-color" content="#e5533d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1518" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="style.css">
+  <!-- 「?v=番号」＝版の番号。直して公開するたびに上げると、スマホが古いファイルを使い続けない -->
+  <link rel="stylesheet" href="style.css?v=4">
   <!-- Firebase（ネット上のデータ置き場とログイン）の部品。家計簿・マイルストーンと同じもの -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
   <!-- defer = ページを全部読みこんでから、この順番で動かす -->
-  <script src="script.js" defer></script>
+  <script src="script.js?v=4" defer></script>
   <!-- Firebase とのやりとりの係（script.js のあとに動く） -->
-  <script src="cloud.js" defer></script>
+  <script src="cloud.js?v=4" defer></script>
 </head>
 <body>
   <header class="app-header">

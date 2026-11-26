@@ -3,7 +3,7 @@
 // 「ネットにつながらないときは、前に保存しておいたファイルを使う」ようにする。
 
 // 保存場所（キャッシュ）の名前。仕組みを大きく変えたときは、末尾の数字を上げる
-const CACHE_NAME = "attendance-v3";
+const CACHE_NAME = "attendance-v4";
 
 // 最初にまとめて保存しておくファイルの一覧
 const FILES = [
@@ -50,8 +50,14 @@ self.addEventListener("fetch", function (event) {
   // 外のサイトのファイル（Firebase など）は、ふつうに読み込んでもらう
   if (new URL(event.request.url).origin !== location.origin) return;
 
+  // cache: "no-cache" = スマホが覚えている古い写しをそのまま使わず、毎回ネットに「新しくなった？」と確かめる
+  // （ページを開くとき（navigate）だけは、決まりで付けられないので、そのまま）
+  const request = event.request.mode === "navigate"
+    ? event.request
+    : new Request(event.request, { cache: "no-cache" });
+
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then(function (response) {
         // ネットから取れたら、次のために保存し直しておく
         const copy = response.clone();
