@@ -1012,34 +1012,6 @@ body:has(dialog[open]) {
 .answer-tag.no { color: var(--text-sub); background-color: var(--no-light); }
 .answer-tag.none { color: var(--wait); background-color: var(--wait-light); }
 
-/* ===== 名前を選ぶ ===== */
-.me-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.me-list .note,
-.me-list .small-button {
-  grid-column: 1 / -1;
-}
-
-.me-choice {
-  font-weight: normal;
-  color: var(--text);
-  background-color: var(--surface);
-  border: 2px solid var(--line);
-}
-
-.me-choice:hover {
-  background-color: var(--surface-hover);
-}
-
-.me-choice.selected {
-  font-weight: bold;
-  border-color: var(--main);
-}
-
 /* ===== メンバーの登録 ===== */
 .member-rows {
   margin: 0;
@@ -1344,4 +1316,22 @@ dialog[open]::backdrop {
   margin-right: 8px;
   border-radius: 8px;
   vertical-align: -6px;         /* 文字の高さの真ん中にそろえる */
+}
+
+/* もう登録されている名前を入れたとき：「あなたですか？」 */
+.me-same {
+  margin-top: 4px;
+  padding: 12px;
+  background-color: var(--wait-light);
+  border-radius: 10px;
+}
+
+.me-same-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.me-same .sub-button {
+  background-color: var(--card);
 }

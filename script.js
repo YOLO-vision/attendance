@@ -873,43 +873,49 @@ showCalendarButton.addEventListener("click", function () { setView("calendar"); 
 showRankingButton.addEventListener("click", function () { setView("ranking"); });
 
 // ===== 13. あなたはだれか（名前を登録する・選ぶ） =====
+// （ほかの人の名前は、一覧では見せない。もう登録されている名前を入れたら「あなたですか？」と聞く）
 const meDialog = document.getElementById("me-dialog");
-const meList = document.getElementById("me-list");
 const registerName = document.getElementById("register-name");
 const registerError = document.getElementById("register-error");
+const meSame = document.getElementById("me-same");
+let sameMember = null; // 入れた名前と同じ名前の、登録ずみのメンバー
 
 function openMe() {
-  document.getElementById("me-title").textContent = me() ? "名前を選び直す" : "はじめまして！";
+  document.getElementById("me-title").textContent = me() ? "ほかの名前で使う" : "はじめまして！";
   registerName.value = "";
   registerError.hidden = true;
-  // 登録している人がまだいなければ、「選ぶ」のところは出さない
-  document.getElementById("me-choose").hidden = data.members.length === 0;
-  meList.textContent = "";
-  for (const member of data.members) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "me-choice";
-    if (member.id === meId) button.classList.add("selected");
-    button.textContent = member.name;
-    button.addEventListener("click", function () {
-      meId = member.id;
-      localStorage.setItem(meKey(), meId);
-      meDialog.close();
-      render();
-      showToast(member.name + " さんとして使います");
-    });
-    meList.appendChild(button);
-  }
+  meSame.hidden = true;
+  sameMember = null;
   meDialog.showModal();
 }
+
+// 名前を書きかえたら、「あなたですか？」は消す
+registerName.addEventListener("input", function () {
+  meSame.hidden = true;
+  registerError.hidden = true;
+});
+
+// 「はい、私です」：その名前の人として使う
+document.getElementById("me-same-yes").addEventListener("click", function () {
+  if (!sameMember) return;
+  meId = sameMember.id;
+  localStorage.setItem(meKey(), meId);
+  meDialog.close();
+  render();
+  showToast(sameMember.name + " さんとして使います");
+});
 
 // 名前を登録する（メンバーの一覧の最後に、自分を1人足す）
 document.getElementById("register-form").addEventListener("submit", function (e) {
   e.preventDefault();
   const name = registerName.value.trim();
   if (name === "") return showFormError(registerError, "名前を入れてください");
-  if (data.members.some(function (m) { return m.name === name; })) {
-    return showFormError(registerError, "「" + name + "」はもう登録されています。あなたなら下から選んでください。別の人なら、名前を少し変えてください（例: " + name + "2）");
+  sameMember = data.members.find(function (m) { return m.name === name; }) || null;
+  if (sameMember) {
+    registerError.hidden = true;
+    document.getElementById("me-same-text").textContent = "「" + name + "」はもう登録されています。あなたですか？";
+    meSame.hidden = false;
+    return;
   }
   if (data.members.length >= MAX_MEMBERS) return showFormError(registerError, "メンバーは " + MAX_MEMBERS + "人 までです。管理者に相談してください");
   const member = { id: newId("m"), name: name };

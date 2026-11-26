@@ -186,18 +186,18 @@
     <h2 id="me-title">はじめまして！</h2>
     <!-- はじめての人：自分で名前を登録する -->
     <form id="register-form" novalidate>
-      <p class="note">みんなに見える名前を登録してください。この機械が覚えておくので、次からは入れなくて大丈夫です</p>
+      <p class="note">みんなに見える名前を登録してください。この機械が覚えておくので、次からは入れなくて大丈夫です。スマホを変えたときは、前と同じ名前を入れてください</p>
       <div class="invite-form">
-        <input type="text" id="register-name" maxlength="20" placeholder="例: たいせい" autocomplete="nickname">
+        <input type="text" id="register-name" maxlength="20" placeholder="名前" autocomplete="nickname">
         <button type="submit" class="invite-button">登録</button>
       </div>
       <p id="register-error" class="form-error" hidden></p>
     </form>
-    <!-- もう登録している人（スマホを変えたときなど）：一覧から選ぶ -->
-    <div id="me-choose">
-      <h3 class="dialog-section">もう登録している方は、名前を選んでください</h3>
-      <p class="note">スマホを変えたとき・別の機械で開いたときなど</p>
-      <div id="me-list" class="me-list"></div>
+    <!-- もう登録されている名前を入れたとき：「あなたですか？」 -->
+    <div id="me-same" class="me-same" hidden>
+      <p id="me-same-text" class="me-same-text"></p>
+      <button type="button" id="me-same-yes" class="sub-button">はい、私です（この名前で使う）</button>
+      <p class="field-hint">別の人なら、名前を少し変えて登録してください</p>
     </div>
     <div class="dialog-buttons">
       <button type="button" id="close-me" class="cancel-button">あとで</button>
@@ -248,7 +248,7 @@
       <h2>メニュー</h2>
       <button type="button" id="close-menu" class="close-button" aria-label="閉じる">×</button>
     </div>
-    <button type="button" id="menu-me" class="menu-item">名前の登録・選び直し</button>
+    <button type="button" id="menu-me" class="menu-item">名前の登録・切りかえ</button>
 
     <h3 class="menu-section">管理者</h3>
     <!-- ログインしていないとき -->
