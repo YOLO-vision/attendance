@@ -73,7 +73,9 @@ function startCloud() {
     render();
 
     // グループ（名前・メンバー・管理者）
-    stopGroup = groupRef().onSnapshot(function (doc) {
+    // includeMetadataChanges = 中身が同じでも「ネットで確かめた」という知らせも受け取る
+    // （無いグループのとき、機械の中の記憶の「無い」のあとに、ネットの「無い」が届かず、読みこみ中のままになるのを防ぐ）
+    stopGroup = groupRef().onSnapshot({ includeMetadataChanges: true }, function (doc) {
       if (!doc.exists) {
         // ネットから確かめたうえで無いときだけ「見つからない」（読みこみ途中の空っぽは待つ）
         if (!doc.metadata.fromCache) {
