@@ -4,10 +4,13 @@
 // Firebase のデータの置き方：
 //   groups / （グループの番号）
 //     → { name, defaultZoom, members: [{ id, name }],
-//         admins: [管理者の番号, …], adminEmails: { 管理者の番号: メール },
-//         inviteEmails: [ログインしたら管理者になる人のメール, …], createdAt }
+//         admins: [管理者の番号, …], adminNames: { 管理者の番号: 名前 },
+//         redeemCode: 最後に使われたコード（使うと消えるので、もう使えない）, createdAt }
+//     ※ メールアドレスは、グループのデータには入れない（URL を知っている人なら見られるため）
 //   groups / （グループの番号） / events / （活動の番号）
 //     → { date, time, title, zoom, memo, rsvp: { メンバーのid: "yes"|"no" }, attended: [メンバーのid] か null }
+//   groups / （グループの番号） / invites / （8けたのコード）
+//     → { createdAt, expiresAt }  管理者を増やすためのコード。管理者しか見られない。1回使うと消える
 //
 // だれが何をできるかは、Firebase の「ルール」で守っている（画面でボタンを隠すだけでなく）：
 //   ・グループの番号を知っている人（URL をもらった人）は、見られる
@@ -53,7 +56,7 @@ function startCloud() {
   let stopGroup = null;     // 受け取りをやめる関数
   let stopEvents = null;
   let adminGroups = [];     // ログインした人が管理者のグループ [{ id, name }]
-  let accepting = false;    // 管理者になる手続き中か
+  let tidying = false;      // 管理者の名前の書きこみ・古いメールアドレスの片づけの途中か
 
   function groupRef() {
     return db.collection("groups").doc(groupId);
@@ -108,24 +111,24 @@ function startCloud() {
   function updated() {
     isAdmin = Boolean(user && groupData && (groupData.admins || []).includes(user.uid));
     if (groupData && eventsLoaded) appState = "ready";
-    acceptInvite();
+    tidyAdminData();
     render();
   }
 
-  // 管理者に招待されたメールアドレスでログインしたら、自分を管理者に加える
-  function acceptInvite() {
-    if (!user || !groupData || isAdmin || accepting || !user.email) return;
-    const email = user.email.toLowerCase();
-    if (!(groupData.inviteEmails || []).includes(email)) return;
-    accepting = true;
-    groupRef().update({
-      admins: FieldValue.arrayUnion(user.uid),
-      inviteEmails: FieldValue.arrayRemove(email),
-      ["adminEmails." + user.uid]: email,
-    }).then(function () {
-      showToast("このグループの管理者になりました");
-    }).catch(showCloudError).finally(function () {
-      accepting = false;
+  // 管理者のとき：管理者の一覧に出す自分の名前を、登録した名前にそろえる。
+  // 前の版で入れていたメールアドレス（adminEmails・inviteEmails）があれば消す（個人情報なので）
+  function tidyAdminData() {
+    if (!isAdmin || tidying || appState !== "ready") return;
+    const changes = {};
+    const names = groupData.adminNames || {};
+    const myName = me() ? me().name : "";
+    if (myName && names[user.uid] !== myName) changes["adminNames." + user.uid] = myName;
+    if ("adminEmails" in groupData) changes.adminEmails = FieldValue.delete();
+    if ("inviteEmails" in groupData) changes.inviteEmails = FieldValue.delete();
+    if (Object.keys(changes).length === 0) return;
+    tidying = true;
+    groupRef().update(changes).catch(showCloudError).finally(function () {
+      tidying = false;
     });
   }
 
@@ -170,12 +173,11 @@ function startCloud() {
     adminGroups: function () { return adminGroups; },
     openGroup: openGroup,
 
-    // 管理者の一覧と、ログイン待ちのメール
+    // 管理者の一覧（名前つき）
     adminInfo: function () {
-      const emails = (groupData && groupData.adminEmails) || {};
+      const names = (groupData && groupData.adminNames) || {};
       return {
-        admins: ((groupData && groupData.admins) || []).map(function (uid) { return { uid: uid, email: emails[uid] }; }),
-        invites: (groupData && groupData.inviteEmails) || [],
+        admins: ((groupData && groupData.admins) || []).map(function (uid) { return { uid: uid, name: names[uid] || "" }; }),
       };
     },
 
@@ -199,8 +201,7 @@ function startCloud() {
         defaultZoom: "",
         members: [],
         admins: [user.uid],
-        adminEmails: { [user.uid]: (user.email || "").toLowerCase() },
-        inviteEmails: [],
+        adminNames: { [user.uid]: "" },
         createdAt: FieldValue.serverTimestamp(),
       });
       adminGroups.push({ id: ref.id, name: name });
@@ -237,17 +238,55 @@ function startCloud() {
       return groupRef().update({ members: FieldValue.arrayUnion(member) });
     },
 
-    invite: function (email) {
-      return groupRef().update({ inviteEmails: FieldValue.arrayUnion(email) });
-    },
-    cancelInvite: function (email) {
-      return groupRef().update({ inviteEmails: FieldValue.arrayRemove(email) });
-    },
     removeAdmin: function (uid) {
       return groupRef().update({
         admins: FieldValue.arrayRemove(uid),
-        ["adminEmails." + uid]: FieldValue.delete(),
+        ["adminNames." + uid]: FieldValue.delete(),
       });
+    },
+
+    // ===== 管理者を増やすコード（8けた） =====
+    // まだ使える（期限が切れていない）コード [{ code, expiresAt }]
+    listCodes: async function () {
+      const snapshot = await groupRef().collection("invites").get();
+      const now = Date.now();
+      return snapshot.docs
+        .map(function (doc) { return { code: doc.id, expiresAt: doc.data().expiresAt.toDate() }; })
+        .filter(function (c) { return c.expiresAt.getTime() > now; });
+    },
+
+    // 新しいコードを作る（前のコードは全部消す）。24時間だけ使える
+    makeCode: async function () {
+      const codes = groupRef().collection("invites");
+      const old = await codes.get();
+      // 8けたの数字を、予想されにくい作り方（crypto）で作る
+      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 100000000).padStart(8, "0");
+      const expiresAt = firebase.firestore.Timestamp.fromMillis(Date.now() + 24 * 60 * 60 * 1000);
+      const batch = db.batch(); // batch = いくつかの書きこみを、まとめて一度に
+      old.forEach(function (doc) { batch.delete(doc.ref); });
+      batch.set(codes.doc(code), { createdAt: FieldValue.serverTimestamp(), expiresAt: expiresAt });
+      await batch.commit();
+      return { code: code, expiresAt: expiresAt.toDate() };
+    },
+
+    cancelCode: function (code) {
+      return groupRef().collection("invites").doc(code).delete();
+    },
+
+    // コードを使って管理者になる。
+    // ログインしていなければ「匿名」でログインして（メールなしで、この機械を見分ける番号をもらう）、
+    // 「自分を管理者に加える」と「コードを消す」を、まとめて一度に書きこむ（ルールが正しいコードか確かめる）
+    redeemCode: async function (code, name) {
+      let current = auth.currentUser;
+      if (!current) current = (await auth.signInAnonymously()).user;
+      const batch = db.batch();
+      batch.update(groupRef(), {
+        admins: FieldValue.arrayUnion(current.uid),
+        ["adminNames." + current.uid]: name || "",
+        redeemCode: code,
+      });
+      batch.delete(groupRef().collection("invites").doc(code));
+      await batch.commit();
     },
   };
   render();

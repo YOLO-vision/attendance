@@ -1335,3 +1335,48 @@ dialog[open]::backdrop {
 .me-same .sub-button {
   background-color: var(--card);
 }
+
+/* ===== 管理者を増やすコード ===== */
+.code-rules {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--text-sub);
+}
+
+.code-box {
+  padding: 14px;
+  text-align: center;
+  background-color: var(--main-light);
+  border-radius: 12px;
+}
+
+/* 8けたの数字：大きく、数字の幅をそろえて */
+.code-value {
+  margin: 0;
+  font-size: 34px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--main-dark);
+}
+
+.code-box .field-hint {
+  margin: 0 0 8px;
+}
+
+.code-box .dialog-buttons {
+  margin-top: 0;
+}
+
+.code-box .sub-button {
+  margin-top: 0;
+}
+
+/* コードを入れる欄 */
+.code-input {
+  font-size: 24px;
+  letter-spacing: 0.15em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

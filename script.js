@@ -1055,13 +1055,17 @@ const adminMenu = document.getElementById("admin-menu");
 
 document.getElementById("menu-button").addEventListener("click", function () {
   const user = cloud ? cloud.user() : null;
+  // コードを入れたけれど管理者になれなかった機械（名前の無いログイン）は、ログインしていない扱いにする
+  const loggedIn = Boolean(user) && (!user.isAnonymous || isAdmin);
   document.getElementById("menu-me").hidden = appState !== "ready";
-  document.getElementById("admin-logged-out").hidden = Boolean(user);
-  document.getElementById("admin-logged-in").hidden = !user;
+  document.getElementById("menu-redeem").hidden = appState !== "ready" || isAdmin;
+  document.getElementById("admin-logged-out").hidden = loggedIn;
+  document.getElementById("admin-logged-in").hidden = !loggedIn;
   adminMenu.hidden = !isAdmin;
-  if (user) {
-    document.getElementById("login-status").textContent = user.email + " でログイン中" +
-      (appState === "ready" && !isAdmin ? "（このグループの管理者ではありません）" : "");
+  if (loggedIn) {
+    document.getElementById("login-status").textContent = user.isAnonymous
+      ? "コードで管理者になった機械です"
+      : user.email + " でログイン中" + (appState === "ready" && !isAdmin ? "（このグループの管理者ではありません）" : "");
   }
   menuDialog.showModal();
 });
@@ -1086,7 +1090,17 @@ document.getElementById("menu-settings").addEventListener("click", fromMenu(open
 document.getElementById("menu-share").addEventListener("click", fromMenu(openShare));
 document.getElementById("menu-admins").addEventListener("click", fromMenu(openAdmins));
 document.getElementById("open-login").addEventListener("click", fromMenu(openLogin));
+document.getElementById("menu-redeem").addEventListener("click", fromMenu(openRedeem));
 document.getElementById("logout").addEventListener("click", fromMenu(function () {
+  const user = cloud.user();
+  // コードで管理者になった機械は、ログアウトすると元に戻れないので、確かめる
+  if (user && user.isAnonymous) {
+    askConfirm("ログアウト", "コードで管理者になった機械です。ログアウトすると、この機械は管理者ではなくなり、もう一度管理者になるには新しいコードが必要です。", "ログアウトする", function () {
+      cloud.logout();
+      showToast("ログアウトしました");
+    });
+    return;
+  }
   cloud.logout();
   showToast("ログアウトしました");
 }));
@@ -1228,30 +1242,42 @@ document.getElementById("close-share").addEventListener("click", function () {
   shareDialog.close();
 });
 
-// ===== 管理者を追加 =====
+// ===== 管理者を追加（8けたのコード） =====
 const adminsDialog = document.getElementById("admins-dialog");
 const adminList = document.getElementById("admin-list");
-const inviteList = document.getElementById("invite-list");
-const inviteEmail = document.getElementById("invite-email");
-const inviteError = document.getElementById("invite-error");
+const codeBox = document.getElementById("code-box");
+const codeError = document.getElementById("code-error");
+let currentCode = null; // 今使えるコード { code, expiresAt }
 
-function openAdmins() {
-  inviteEmail.value = "";
-  inviteError.hidden = true;
+async function openAdmins() {
+  codeError.hidden = true;
+  currentCode = null;
   renderAdmins();
   adminsDialog.showModal();
+  try {
+    const codes = await cloud.listCodes(); // まだ使える（期限が切れていない）コード
+    currentCode = codes[0] || null;
+  } catch (error) {
+    console.error(error);
+  }
+  renderAdmins();
+}
+
+// "2026-11-28T21:05" → "11月28日 21:05"
+function dateTimeLabel(date) {
+  return (date.getMonth() + 1) + "月" + date.getDate() + "日 " + pad(date.getHours()) + ":" + pad(date.getMinutes());
 }
 
 function renderAdmins() {
-  const info = cloud.adminInfo(); // { admins: [{ uid, email }], invites: [メール] }
+  // 管理者の一覧（名前で出す。メールアドレスは出さない）
   adminList.textContent = "";
-  for (const admin of info.admins) {
+  cloud.adminInfo().admins.forEach(function (admin, index) {
     const li = document.createElement("li");
     li.className = "admin-row";
-    const email = document.createElement("span");
-    email.className = "admin-email";
-    email.textContent = "👑 " + (admin.email || "（メールアドレス不明）");
-    li.appendChild(email);
+    const name = document.createElement("span");
+    name.className = "admin-email";
+    name.textContent = "👑 " + (admin.name || "管理者" + (index + 1) + "（名前の登録まだ）");
+    li.appendChild(name);
     if (admin.uid === cloud.user().uid) {
       const you = document.createElement("span");
       you.className = "admin-you";
@@ -1259,43 +1285,100 @@ function renderAdmins() {
       li.appendChild(you);
     } else {
       li.appendChild(makeSmallButton("外す", function () {
-        askConfirm("管理者から外す", (admin.email || "この人") + " を管理者から外します。", "外す", function () {
+        askConfirm("管理者から外す", (admin.name || "この人") + " を管理者から外します。", "外す", function () {
           cloud.removeAdmin(admin.uid).then(renderAdmins).catch(showCloudError);
         });
       }));
     }
     adminList.appendChild(li);
+  });
+
+  // 今使えるコード
+  codeBox.hidden = !currentCode;
+  if (currentCode) {
+    // 4けたずつ、すき間をあけて読みやすく（1234 5678）
+    document.getElementById("code-value").textContent = currentCode.code.slice(0, 4) + " " + currentCode.code.slice(4);
+    document.getElementById("code-expire").textContent = dateTimeLabel(currentCode.expiresAt) + " まで・1回だけ使えます";
   }
-  inviteList.textContent = "";
-  for (const invite of info.invites) {
-    const li = document.createElement("li");
-    li.className = "admin-row invite";
-    const email = document.createElement("span");
-    email.className = "admin-email";
-    email.textContent = "⏳ " + invite;
-    const wait = document.createElement("span");
-    wait.className = "admin-you";
-    wait.textContent = "ログイン待ち";
-    li.append(email, wait, makeSmallButton("取り消す", function () {
-      cloud.cancelInvite(invite).then(renderAdmins).catch(showCloudError);
-    }));
-    inviteList.appendChild(li);
-  }
+  document.getElementById("make-code").textContent = currentCode ? "新しいコードを作る（今のコードは使えなくなります）" : "コードを作る";
 }
 
-document.getElementById("invite-form").addEventListener("submit", function (e) {
-  e.preventDefault();
-  const email = inviteEmail.value.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showFormError(inviteError, "メールアドレスの形がちがいます");
-  inviteError.hidden = true;
-  cloud.invite(email).then(function () {
-    inviteEmail.value = "";
+document.getElementById("make-code").addEventListener("click", async function () {
+  const button = this;
+  button.disabled = true;
+  codeError.hidden = true;
+  try {
+    currentCode = await cloud.makeCode();
     renderAdmins();
-    showToast(email + " を追加しました。ログインすると管理者になります");
+    showToast("コードを作りました。管理者にしたい人だけに伝えてください");
+  } catch (error) {
+    console.error(error);
+    showFormError(codeError, "作れませんでした（" + (error.code || error.message) + "）");
+  }
+  button.disabled = false;
+});
+
+document.getElementById("copy-code").addEventListener("click", async function () {
+  try {
+    await navigator.clipboard.writeText(currentCode.code);
+    showToast("コードをコピーしました");
+  } catch (error) {
+    showToast("コードを見ながら伝えてください");
+  }
+});
+
+document.getElementById("cancel-code").addEventListener("click", function () {
+  const code = currentCode.code;
+  cloud.cancelCode(code).then(function () {
+    currentCode = null;
+    renderAdmins();
+    showToast("コードを取り消しました");
   }).catch(showCloudError);
 });
+
 document.getElementById("close-admins").addEventListener("click", function () {
   adminsDialog.close();
+});
+
+// ===== 管理者になる（コードを入れる） =====
+const redeemDialog = document.getElementById("redeem-dialog");
+const redeemCode = document.getElementById("redeem-code");
+const redeemError = document.getElementById("redeem-error");
+
+function openRedeem() {
+  if (!cloud) return showToast("ネットにつながっていないようです");
+  redeemCode.value = "";
+  redeemError.hidden = true;
+  redeemDialog.showModal();
+}
+
+document.getElementById("redeem-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  // 全角の数字やすき間が入っていても、半角の数字だけにする
+  const code = redeemCode.value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\D/g, "");
+  if (code.length !== 8) return showFormError(redeemError, "8けたの数字を入れてください");
+  const submit = document.getElementById("redeem-submit");
+  submit.disabled = true;
+  redeemError.hidden = true;
+  try {
+    await cloud.redeemCode(code, me() ? me().name : "");
+    redeemDialog.close();
+    showToast("管理者になりました！");
+  } catch (error) {
+    console.error(error);
+    if (error.code === "permission-denied" || error.code === "not-found") {
+      showFormError(redeemError, "コードがちがうか、もう使われたか、期限が切れています。管理者に新しいコードをもらってください");
+    } else if (error.code === "auth/operation-not-allowed" || error.code === "auth/admin-restricted-operation") {
+      showFormError(redeemError, "Firebase で「匿名」のログインがオンになっていないようです（管理者に伝えてください）");
+    } else {
+      showFormError(redeemError, "うまくいきませんでした（" + (error.code || error.message) + "）");
+    }
+  }
+  submit.disabled = false;
+});
+
+document.getElementById("cancel-redeem").addEventListener("click", function () {
+  redeemDialog.close();
 });
 
 addButton.addEventListener("click", function () {

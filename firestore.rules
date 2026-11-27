@@ -7,21 +7,11 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // ===== 出欠ノート =====
+    // ===== 出欠管理 =====
     match /groups/{groupId} {
       // このグループの管理者か
       function isAdmin() {
         return request.auth != null && request.auth.uid in resource.data.admins;
-      }
-      // 招待されたメールアドレスでログインした人が、自分を管理者に加えるところか
-      function isAcceptingInvite() {
-        return request.auth != null
-          && request.auth.token.email in resource.data.inviteEmails
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['admins', 'inviteEmails', 'adminEmails'])
-          && request.resource.data.admins == resource.data.admins.concat([request.auth.uid])
-          && request.resource.data.inviteEmails == resource.data.inviteEmails.removeAll([request.auth.token.email])
-          && request.resource.data.adminEmails.diff(resource.data.adminEmails).affectedKeys().hasOnly([request.auth.uid])
-          && request.resource.data.adminEmails[request.auth.uid] == request.auth.token.email;
       }
 
       // メンバー（ログインなし）が、自分の名前を1人分だけ一覧の最後に足すところか
@@ -40,13 +30,29 @@ service cloud.firestore {
           && added.name.size() <= 20;
       }
 
+      // 8けたのコードを使って、自分を管理者に加えるところか
+      // （コードが本当にあって・期限内で・同じ書きこみの中でコードを消していること＝1回しか使えない）
+      function isRedeemingCode() {
+        let code = request.resource.data.redeemCode;
+        let invite = /databases/$(database)/documents/groups/$(groupId)/invites/$(code);
+        return request.auth != null
+          && !(request.auth.uid in resource.data.admins)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['admins', 'adminNames', 'redeemCode'])
+          && request.resource.data.admins == resource.data.admins.concat([request.auth.uid])
+          && request.resource.data.adminNames.diff(resource.data.get('adminNames', {})).affectedKeys().hasOnly([request.auth.uid])
+          && code is string
+          && exists(invite)
+          && get(invite).data.expiresAt > request.time
+          && !existsAfter(invite);
+      }
+
       // グループの番号（URL）を知っている人は見られる。一覧で探せるのは、自分が管理者のグループだけ
       allow get: if true;
       allow list: if request.auth != null && request.auth.uid in resource.data.admins;
       // 作れるのはログインした人。最初の管理者は自分だけ
       allow create: if request.auth != null && request.resource.data.admins == [request.auth.uid];
-      // 変えられるのは管理者だけ（招待された人が管理者になるとき・メンバーが名前を登録するときを除く）
-      allow update: if isAdmin() || isAcceptingInvite() || isRegisteringMember();
+      // 変えられるのは管理者だけ（メンバーが名前を登録するとき・コードで管理者になるときを除く）
+      allow update: if isAdmin() || isRegisteringMember() || isRedeemingCode();
       allow delete: if isAdmin();
 
       match /events/{eventId} {
@@ -61,6 +67,19 @@ service cloud.firestore {
         allow update: if isGroupAdmin()
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvp'])
               && resource.data.attended == null);
+      }
+
+      // 管理者を増やすためのコード。見る・作るのは管理者だけ（メンバーからは見えない）
+      match /invites/{code} {
+        function isCodeAdmin() {
+          return request.auth != null
+            && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.admins;
+        }
+        allow read, create, update: if isCodeAdmin();
+        // 消せるのは管理者と、このコードで管理者になる人（同じ書きこみで、自分が管理者に加わるとき）
+        allow delete: if isCodeAdmin()
+          || (request.auth != null
+              && request.auth.uid in getAfter(/databases/$(database)/documents/groups/$(groupId)).data.admins);
       }
     }
   }

@@ -16,15 +16,15 @@
   <meta name="theme-color" content="#e5533d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1518" media="(prefers-color-scheme: dark)">
   <!-- 「?v=番号」＝版の番号。直して公開するたびに上げると、スマホが古いファイルを使い続けない -->
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <!-- Firebase（ネット上のデータ置き場とログイン）の部品。家計簿・マイルストーンと同じもの -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
   <!-- defer = ページを全部読みこんでから、この順番で動かす -->
-  <script src="script.js?v=4" defer></script>
+  <script src="script.js?v=5" defer></script>
   <!-- Firebase とのやりとりの係（script.js のあとに動く） -->
-  <script src="cloud.js?v=4" defer></script>
+  <script src="cloud.js?v=5" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -254,9 +254,11 @@
     <h3 class="menu-section">管理者</h3>
     <!-- ログインしていないとき -->
     <div id="admin-logged-out">
-      <button type="button" id="open-login" class="menu-item">管理者ログイン</button>
+      <button type="button" id="open-login" class="menu-item">管理者ログイン（メール）</button>
       <p class="menu-note">メンバーの方は、ログインしなくても使えます</p>
     </div>
+    <!-- 管理者でないとき：コードで管理者になる -->
+    <button type="button" id="menu-redeem" class="menu-item">管理者になる（コードを入れる）</button>
     <!-- ログインしているとき -->
     <div id="admin-logged-in" hidden>
       <p id="login-status" class="menu-note"></p>
@@ -275,7 +277,7 @@
   <dialog id="login-dialog">
     <form id="login-form">
       <h2>管理者ログイン</h2>
-      <p class="note">家計簿・マイルストーンと同じアカウントでログインできます。もう1人の管理者の方は、はじめてなら「新しく登録」を押してください。</p>
+      <p class="note">家計簿・マイルストーンと同じアカウントでログインできます。ほかの管理者の方は、ここではなく ☰ →「管理者になる（コードを入れる）」を使ってください。</p>
       <p>
         <label>メールアドレス<br>
           <!-- autocomplete = iPhone などが、保存したメールアドレスやパスワードを入れてくれる -->
@@ -334,17 +336,41 @@
     <h2>管理者</h2>
     <ul id="admin-list" class="admin-list"></ul>
     <h3 class="dialog-section">管理者を追加</h3>
-    <p class="note">追加したい人のメールアドレスを入れてください。そのあと、その人に「メンバーに送る URL」を開いてもらい、メニューの「管理者ログイン」からこのメールアドレスでログイン（はじめてなら新しく登録）してもらうと、自動で管理者になります</p>
-    <form id="invite-form" class="invite-form" novalidate>
-      <input type="email" id="invite-email" placeholder="例: name@example.com" autocomplete="off">
-      <button type="submit" class="invite-button">追加</button>
-    </form>
-    <p id="invite-error" class="form-error" hidden></p>
-    <!-- まだログインしていない（待っている）人 -->
-    <ul id="invite-list" class="admin-list"></ul>
+    <p class="note">「コードを作る」を押すと、8けたの数字（コード）が出ます。管理者にしたい人だけに、LINE などで伝えてください。その人が ☰ →「管理者になる（コードを入れる）」に入れると、管理者になります</p>
+    <ul class="code-rules">
+      <li>1回使われたら、もう使えません</li>
+      <li>24時間たつと、使えなくなります</li>
+      <li>新しく作ると、前のコードは使えなくなります</li>
+    </ul>
+    <!-- 今使えるコード（script.js が入れる） -->
+    <div id="code-box" class="code-box" hidden>
+      <p id="code-value" class="code-value"></p>
+      <p id="code-expire" class="field-hint"></p>
+      <div class="dialog-buttons">
+        <button type="button" id="copy-code" class="sub-button">コピー</button>
+        <button type="button" id="cancel-code" class="sub-button">取り消す</button>
+      </div>
+    </div>
+    <button type="button" id="make-code" class="sub-button">コードを作る</button>
+    <p id="code-error" class="form-error" hidden></p>
     <div class="dialog-buttons">
       <button type="button" id="close-admins" class="cancel-button">閉じる</button>
     </div>
+  </dialog>
+
+  <!-- ===== 管理者になる（コードを入れる） ===== -->
+  <dialog id="redeem-dialog">
+    <form id="redeem-form" novalidate>
+      <h2>管理者になる</h2>
+      <p class="note">管理者から教えてもらった、8けたのコードを入れてください。メールアドレスやパスワードはいりません</p>
+      <input type="text" id="redeem-code" class="code-input" inputmode="numeric" maxlength="8" placeholder="8けたの数字" autocomplete="off">
+      <p id="redeem-error" class="form-error" hidden></p>
+      <p class="field-hint">この機械が管理者として覚えます。スマホを変えたときやログアウトしたときは、新しいコードをもらってください</p>
+      <div class="dialog-buttons">
+        <button type="button" id="cancel-redeem" class="cancel-button">キャンセル</button>
+        <button type="submit" id="redeem-submit">管理者になる</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- ===== 確認（削除など） ===== -->
