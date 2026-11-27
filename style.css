@@ -321,49 +321,6 @@ button:disabled {
   background-color: var(--danger-light);
 }
 
-/* ===== はじめに ===== */
-.setup-card {
-  border: 2px solid var(--main-light);
-}
-
-.setup-step {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  font-weight: normal;
-  text-align: left;
-  color: var(--text);
-  background-color: var(--surface);
-}
-
-.setup-step:hover {
-  background-color: var(--surface-hover);
-}
-
-.setup-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  font-weight: bold;
-  color: #ffffff;
-  background-color: var(--main);
-  border-radius: 50%;
-}
-
-/* できたもの：緑の✓、文字は線で消す */
-.setup-step.done .setup-check {
-  background-color: var(--yes);
-}
-
-.setup-step.done span:last-child {
-  color: var(--text-sub);
-  text-decoration: line-through;
-}
-
 /* ===== あなた ===== */
 .me-card {
   display: flex;
@@ -1379,4 +1336,33 @@ dialog[open]::backdrop {
   letter-spacing: 0.15em;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+/* ===== 実際の出欠：日時・説明・案内 ===== */
+.attend-date {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.attend-title {
+  margin: 0;
+  font-size: 15px;
+}
+
+.attend-memo {
+  margin: 2px 0 0;
+  font-size: 13px;
+  white-space: pre-wrap;
+  color: var(--text-sub);
+}
+
+.attend-guide {
+  margin: 12px 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  background-color: var(--surface);
+  border-radius: 8px;
 }

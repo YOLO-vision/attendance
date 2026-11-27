@@ -9,22 +9,22 @@
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <!-- ホーム画面に追加したときの、アプリの名前・アイコン・色などの設定 -->
-  <link rel="manifest" href="manifest.json?v=6">
+  <link rel="manifest" href="manifest.json?v=7">
   <!-- iPhone のホーム画面に追加したとき、アイコンの下に出る名前 -->
   <meta name="apple-mobile-web-app-title" content="出欠管理">
   <!-- iPhone の上の帯の色（明るい・暗いの2つ） -->
   <meta name="theme-color" content="#e5533d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f1518" media="(prefers-color-scheme: dark)">
   <!-- 「?v=番号」＝版の番号。直して公開するたびに上げると、スマホが古いファイルを使い続けない -->
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <!-- Firebase（ネット上のデータ置き場とログイン）の部品。家計簿・マイルストーンと同じもの -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
   <!-- defer = ページを全部読みこんでから、この順番で動かす -->
-  <script src="script.js?v=6" defer></script>
+  <script src="script.js?v=7" defer></script>
   <!-- Firebase とのやりとりの係（script.js のあとに動く） -->
-  <script src="cloud.js?v=6" defer></script>
+  <script src="cloud.js?v=7" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -43,19 +43,6 @@
 
     <!-- アプリの中身（グループを読みこめたら出す） -->
     <div id="app-body" hidden>
-    <!-- ===== はじめに（管理者で、まだ準備ができていないときだけ出る） ===== -->
-    <section id="setup-card" class="card setup-card" hidden>
-      <h2>はじめに</h2>
-      <p class="note">メンバーの名前は、URL を開いた人が自分で登録します</p>
-      <button type="button" id="setup-event" class="setup-step">
-        <span class="setup-check" id="setup-event-check">1</span>
-        <span>活動の日を追加する</span>
-      </button>
-      <button type="button" id="setup-members" class="setup-step">
-        <span class="setup-check" id="setup-members-check">2</span>
-        <span>メンバーに URL を送る</span>
-      </button>
-    </section>
 
     <!-- ===== あなたはだれか ===== -->
     <section class="card me-card">
@@ -167,7 +154,14 @@
   <dialog id="attend-dialog">
     <form id="attend-form">
       <h2>実際の出欠</h2>
-      <p id="attend-event" class="note"></p>
+      <!-- 日時・説明（活動の名前とメモ）・やり方の案内（script.js が入れる） -->
+      <p id="attend-date" class="attend-date"></p>
+      <p id="attend-title" class="attend-title"></p>
+      <p id="attend-memo" class="attend-memo" hidden></p>
+      <p class="attend-guide">
+        <span id="attend-guide-first"></span><br>
+        実際の参加者に☑を付けなおしてください。
+      </p>
       <div class="attend-tools">
         <button type="button" id="attend-all" class="small-button">全員に✓</button>
         <button type="button" id="attend-none" class="small-button">全部外す</button>

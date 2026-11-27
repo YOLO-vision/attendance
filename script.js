@@ -147,7 +147,6 @@ function nextEvent() {
 }
 
 // ===== 4. 画面全体を描く =====
-const setupCard = document.getElementById("setup-card");
 const groupNameText = document.getElementById("group-name");
 const meButton = document.getElementById("me-button");
 const adminBadge = document.getElementById("admin-badge");
@@ -181,7 +180,6 @@ function render() {
   meButton.classList.toggle("empty", !me());
   adminBadge.hidden = !isAdmin;
   addButton.hidden = !isAdmin;
-  renderSetup();
   renderNext();
   renderCalendar();
   renderRanking();
@@ -246,29 +244,6 @@ function renderStatus() {
   }
   statusCard.appendChild(box);
 }
-
-// 「はじめに」：管理者で、メンバーか活動がまだ無いときだけ出す
-// （URL を送ったかはわからないので、自分以外のメンバーが登録したら「できた」にする）
-function renderSetup() {
-  const hasOthers = data.members.some(function (m) { return m.id !== meId; });
-  const hasEvents = data.events.length > 0;
-  setupCard.hidden = !isAdmin || (hasOthers && hasEvents);
-  setStepDone("setup-event", hasEvents, "1");
-  setStepDone("setup-members", hasOthers, "2");
-}
-
-function setStepDone(id, done, number) {
-  const button = document.getElementById(id);
-  button.classList.toggle("done", done);
-  document.getElementById(id + "-check").textContent = done ? "✓" : number;
-}
-
-document.getElementById("setup-members").addEventListener("click", function () {
-  openShare();
-});
-document.getElementById("setup-event").addEventListener("click", function () {
-  openEventForm("add", null, todayString());
-});
 
 // ===== 5. 活動のカード（次の活動・その日の活動で使う） =====
 // withDate = 日にちも書くか（次の活動のとき）
@@ -673,7 +648,6 @@ function showFormError(element, message) {
 // ===== 10. 実際の出欠をつける（管理者） =====
 const attendDialog = document.getElementById("attend-dialog");
 const attendForm = document.getElementById("attend-form");
-const attendEventText = document.getElementById("attend-event");
 const attendList = document.getElementById("attend-list");
 const attendCount = document.getElementById("attend-count");
 let attendingEvent = null;
@@ -685,8 +659,17 @@ function openAttend(event) {
   draftAttended = isConfirmed(event)
     ? event.attended.slice()
     : data.members.filter(function (m) { return answerOf(event, m.id) === "yes"; }).map(function (m) { return m.id; });
-  attendEventText.textContent = dateLabel(event.date) + (event.time ? " " + event.time : "") + "「" + eventTitle(event) + "」" +
-    (isConfirmed(event) ? "" : "。「参加する」と答えた人に✓が入っています。来なかった人・来た人だけ直してください");
+  // 日時
+  document.getElementById("attend-date").textContent = dateLabel(event.date) + (event.time ? " " + event.time : "");
+  // 説明（活動の名前と、メモがあればメモ）
+  document.getElementById("attend-title").textContent = eventTitle(event);
+  const memo = document.getElementById("attend-memo");
+  memo.textContent = event.memo || "";
+  memo.hidden = !event.memo;
+  // やり方の案内（1行目は、はじめてつけるときと、直すときで変える）
+  document.getElementById("attend-guide-first").textContent = isConfirmed(event)
+    ? "前に保存した実際の参加者に☑が入っています。"
+    : "「参加する」と回答した人に☑が入っています。";
   renderAttend();
   attendDialog.showModal();
 }
